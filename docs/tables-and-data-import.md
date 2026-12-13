@@ -72,10 +72,11 @@ when the corresponding row is hidden.
 ### Resize, append and delete
 
 `table.Resize("B1:C10")` accepts a range, a range address, two cells or four row/column
-numbers. It keeps the fields and rewrites the header row from the new range; empty header
-cells receive generated `Column1`, `Column2`, ... names. Resizing a table without a
-header row raises `NotImplementedException`; resizing to another worksheet raises
-`InvalidOperationException`.
+numbers. It keeps the fields and, when the table has a header row, rewrites the header row
+from the new range; empty header cells receive generated `Column1`, `Column2`, ... names.
+A table without a header row keeps the new range as data: fields keep their names and
+indexes, and shrinking the range removes fields outside the new columns. Resizing to another
+worksheet raises `InvalidOperationException`.
 
 `AppendData` inserts rows below the last data row and above the totals row. It accepts a
 `DataTable`, an `IEnumerable` or an `IEnumerable<T>` and matches values by column

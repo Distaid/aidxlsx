@@ -108,6 +108,9 @@ internal class XlsxTable : XlsxRange, IXlsxTable
         else
         {
             var colCount = ColumnCount();
+            foreach (XlsxTableField field in _fieldNames.Values.Where(f => f.Index >= colCount).ToList())
+                _fieldNames.Remove(field.Name);
+
             for (var i = 1; i <= colCount; i++)
             {
                 if (_fieldNames.Values.All(f => f.Index != i - 1))
@@ -337,11 +340,11 @@ internal class XlsxTable : XlsxRange, IXlsxTable
 
     public IXlsxTable Resize(IXlsxRange range)
     {
-        if (!this.ShowHeaderRow)
-            throw new NotImplementedException("Resizing of tables with no headers not supported yet.");
-
         if (this.Worksheet != range.Worksheet)
             throw new InvalidOperationException("You cannot resize a table to a range on a different sheet.");
+
+        if (!this.ShowHeaderRow)
+            return ResizeWithoutHeader(range);
 
         var totalsRowChanged = this.ShowTotalsRow ? range.LastRow().RowNumber() - this.TotalsRow().RowNumber() : 0;
         var oldTotalsRowNumber = this.ShowTotalsRow ? this.TotalsRow().RowNumber() : -1;
@@ -377,7 +380,6 @@ internal class XlsxTable : XlsxRange, IXlsxTable
         {
             range.Rows(r => r.RowNumber().Equals(this.TotalsRow().RowNumber() + totalsRowChanged)).Single().InsertRowsAbove(1);
             range = Worksheet.Range(range.FirstCell(), range.LastCell().CellAbove());
-            oldTotalsRowNumber++;
         }
         else if (totalsRowChanged > 0)
         {
@@ -419,6 +421,32 @@ internal class XlsxTable : XlsxRange, IXlsxTable
                         c.SetValue(f.TotalsRowLabel);
                 }
             }
+        }
+
+        return this;
+    }
+
+    private IXlsxTable ResizeWithoutHeader(IXlsxRange range)
+    {
+        var totalsRowChanged = this.ShowTotalsRow ? range.LastRow().RowNumber() - this.TotalsRow().RowNumber() : 0;
+        if (totalsRowChanged < 0)
+        {
+            range.Rows(r => r.RowNumber().Equals(this.TotalsRow().RowNumber() + totalsRowChanged)).Single().InsertRowsAbove(1);
+            range = Worksheet.Range(range.FirstCell(), range.LastCell().CellAbove());
+        }
+        else if (totalsRowChanged > 0)
+        {
+            this.TotalsRow().RowBelow(totalsRowChanged + 1).InsertRowsAbove(1);
+            this.TotalsRow().AsRange().Delete(XlsxShiftDeletedCells.ShiftCellsUp);
+        }
+
+        this.RangeAddress = (XlsxRangeAddress)range.RangeAddress;
+        RescanFieldNames();
+
+        if (this.ShowTotalsRow && totalsRowChanged != 0)
+        {
+            foreach (XlsxTableField field in this._fieldNames.Values)
+                field.UpdateTableFieldTotalsRowFormula();
         }
 
         return this;
