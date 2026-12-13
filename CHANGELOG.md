@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   writing a worksheet as JSON. It uses `System.Text.Json` without reflection, unions the
   object properties across elements, and supports duplicate-name handling and optional
   null properties.
+- Add asynchronous `XlsxWorkbook.LoadAsync` and `SaveAsync` overloads for paths and
+  streams. File and stream I/O is asynchronous while parsing and package creation run on a
+  thread-pool thread; both accept a cancellation token.
 
 ### Added
 

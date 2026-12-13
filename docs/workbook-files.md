@@ -163,6 +163,31 @@ The extension is case-insensitive and selects the content type: `.xlsx` workbook
 `.xlsm` macro-enabled workbook, `.xltx` template, `.xltm` macro-enabled template. It
 does not convert macros.
 
+### Asynchronous load and save
+
+`XlsxWorkbook.LoadAsync` and `SaveAsync` keep the workbook model unchanged and add
+asynchronous I/O around it. `LoadAsync` reads the file or stream asynchronously and parses
+it on a thread-pool thread. `SaveAsync` builds the package on a thread-pool thread and
+writes it asynchronously. Both methods accept a `CancellationToken`.
+
+```csharp
+using Aid.Xlsx.Model.Workbooks;
+
+using (var workbook = await XlsxWorkbook.LoadAsync("input.xlsx"))
+{
+    workbook.Worksheet(1).Cell("B2").Value = 42;
+    await workbook.SaveAsync("output.xlsx");
+}
+```
+
+For streams, the source of `LoadAsync` is copied into memory first, so it can be disposed
+after the call returns. `SaveAsync(Stream)` does not dispose the destination and, when the
+destination is seekable, sets its length to the end of the package.
+
+The path overload of `SaveAsync` creates or truncates the destination only after the
+package has been built, but the write is still not a transactional replace. Use the
+temporary-path pattern described above when the destination must survive a failure.
+
 ## Templates and worksheet copies
 
 `XlsxWorkbook.OpenFromTemplate(path)` loads a workbook as new: relationship IDs are
