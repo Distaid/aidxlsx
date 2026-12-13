@@ -3528,6 +3528,9 @@ Aid.Xlsx.Model.Tables.XlsxTotalsRowFunction field public static Aid.Xlsx.Model.T
 Aid.Xlsx.Model.Tables.XlsxTotalsRowFunction field public static Aid.Xlsx.Model.Tables.XlsxTotalsRowFunction StandardDeviation = 7
 Aid.Xlsx.Model.Tables.XlsxTotalsRowFunction field public static Aid.Xlsx.Model.Tables.XlsxTotalsRowFunction Sum = 1
 Aid.Xlsx.Model.Tables.XlsxTotalsRowFunction field public static Aid.Xlsx.Model.Tables.XlsxTotalsRowFunction Variance = 8
+Aid.Xlsx.Model.Workbooks.IXlsxFileSharing method public abstract System.Void ClearWriteReservationPassword()
+Aid.Xlsx.Model.Workbooks.IXlsxFileSharing method public abstract System.Void SetWriteReservationPassword(System.String password)
+Aid.Xlsx.Model.Workbooks.IXlsxFileSharing property System.Boolean HasWriteReservationPassword() get(public abstract)
 Aid.Xlsx.Model.Workbooks.IXlsxFileSharing property System.Boolean ReadOnlyRecommended() get(public abstract) set(public abstract)
 Aid.Xlsx.Model.Workbooks.IXlsxFileSharing property System.String? UserName() get(public abstract) set(public abstract)
 Aid.Xlsx.Model.Workbooks.IXlsxWorkbook method public abstract Aid.Xlsx.Model.CustomProperties.IXlsxCustomProperty CustomProperty(System.String name)

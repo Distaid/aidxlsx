@@ -46,6 +46,8 @@ internal static class WorkbookPartWriter
         XElement sharing = GetOrAdd(root, "fileSharing");
         sharing.SetAttributeValue("readOnlyRecommended", workbook.FileSharing.ReadOnlyRecommended ? "1" : null);
         sharing.SetAttributeValue("userName", string.IsNullOrWhiteSpace(workbook.FileSharing.UserName) ? null : workbook.FileSharing.UserName);
+        var reservationPassword = (workbook.FileSharing as XlsxFileSharing)?.WriteReservationPasswordHash;
+        sharing.SetAttributeValue("reservationPassword", string.IsNullOrEmpty(reservationPassword) ? null : reservationPassword);
         if (!sharing.HasElements && !sharing.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration))
             sharing.Remove();
 

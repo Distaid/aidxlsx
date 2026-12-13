@@ -206,13 +206,29 @@ workbook.SaveAs("review-shared.xlsx");
 | --- | --- |
 | `ReadOnlyRecommended` | Writes `readOnlyRecommended="1"` so Excel suggests read-only mode |
 | `UserName` | Writes the `userName` attribute shown with the recommendation |
+| `SetWriteReservationPassword(password)` | Writes the legacy 16-bit hash into `reservationPassword`; Excel asks for the password before saving changes |
+| `HasWriteReservationPassword` | Reports whether a reservation password hash is present |
+| `ClearWriteReservationPassword()` | Removes the hash |
 
-The public interface does not expose a write-reservation password, algorithm name, hash
-value, salt or spin count. Those parts of the OOXML `fileSharing` element are neither read
-nor written, so a password that prevents saving changes is not available in Aid.Xlsx.
+```csharp
+using var workbook = new XlsxWorkbook("review.xlsx");
+workbook.FileSharing.SetWriteReservationPassword("write-secret");
+workbook.FileSharing.ReadOnlyRecommended = true;
+workbook.SaveAs("review-protected.xlsx");
+```
+
+The password itself is not stored: the workbook keeps the legacy hash that Excel uses for
+the write-reservation prompt. `HasWriteReservationPassword` reports presence, not the
+password, and a hash loaded from a file is preserved on the next save. This is a legacy
+editing prompt, not encryption: tools that write the package directly can ignore it, and
+the file remains readable without a password.
+
+Algorithm name, hash value, salt and spin count of the `fileSharing` element are not
+exposed. Encrypted workbook packages (a password required to open the file) are still out
+of scope; see the next section.
 
 `workbook.IsPasswordProtected` refers to workbook structure protection described above, not
-to a password required to open the file.
+to a password required to open the file or to the write-reservation prompt.
 
 ## Encrypted workbooks are not supported
 

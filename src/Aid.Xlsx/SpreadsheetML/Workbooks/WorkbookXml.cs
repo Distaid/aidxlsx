@@ -28,6 +28,8 @@ internal static class WorkbookXml
         {
             workbook.FileSharing.ReadOnlyRecommended = (bool?)sharing.Attribute("readOnlyRecommended") ?? false;
             workbook.FileSharing.UserName = (string?)sharing.Attribute("userName");
+            if (workbook.FileSharing is XlsxFileSharing fileSharing)
+                fileSharing.WriteReservationPasswordHash = (string?)sharing.Attribute("reservationPassword");
         }
 
         if (root.Element(ns + "workbookProtection") is { } protection)
