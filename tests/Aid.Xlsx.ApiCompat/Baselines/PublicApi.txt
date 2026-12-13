@@ -16,6 +16,25 @@ Aid.Xlsx.Calculation.XlsxFormula ctor public(System.Int32 value)
 Aid.Xlsx.Calculation.XlsxFormula ctor public(System.String value)
 Aid.Xlsx.Calculation.XlsxFormula property System.Boolean IsFormula() get(public)
 Aid.Xlsx.Calculation.XlsxFormula property System.String Value() get(public) set(public)
+Aid.Xlsx.Conversion.CsvConverter method public static Aid.Xlsx.Model.Workbooks.XlsxWorkbook ToXlsx(System.IO.TextReader source, System.String sheetName, Aid.Xlsx.Conversion.CsvOptions? options = null)
+Aid.Xlsx.Conversion.CsvConverter method public static System.Void ToCsv(Aid.Xlsx.Model.Worksheets.IXlsxWorksheet worksheet, System.IO.TextWriter destination, Aid.Xlsx.Conversion.CsvOptions? options = null)
+Aid.Xlsx.Conversion.CsvConverter method public static System.Void ToCsv(Aid.Xlsx.Model.Worksheets.IXlsxWorksheet worksheet, System.String destinationPath, Aid.Xlsx.Conversion.CsvOptions? options = null)
+Aid.Xlsx.Conversion.CsvConverter method public static System.Void ToCsv(System.String sourcePath, System.String destinationPath, System.String? sheetName = null, Aid.Xlsx.Conversion.CsvOptions? options = null)
+Aid.Xlsx.Conversion.CsvConverter method public static System.Void ToXlsx(System.IO.Stream source, System.IO.Stream destination, Aid.Xlsx.Conversion.CsvOptions? options = null)
+Aid.Xlsx.Conversion.CsvConverter method public static System.Void ToXlsx(System.String sourcePath)
+Aid.Xlsx.Conversion.CsvConverter method public static System.Void ToXlsx(System.String sourcePath, System.String destinationPath, Aid.Xlsx.Conversion.CsvOptions? options = null)
+Aid.Xlsx.Conversion.CsvOptions ctor public()
+Aid.Xlsx.Conversion.CsvOptions property System.Boolean DetectTypes() get(public) set(public)
+Aid.Xlsx.Conversion.CsvOptions property System.Boolean HasHeaderRow() get(public) set(public)
+Aid.Xlsx.Conversion.CsvOptions property System.Boolean ParseDateTimes() get(public) set(public)
+Aid.Xlsx.Conversion.CsvOptions property System.Boolean StyleHeaderRow() get(public) set(public)
+Aid.Xlsx.Conversion.CsvOptions property System.Boolean TrimValues() get(public) set(public)
+Aid.Xlsx.Conversion.CsvOptions property System.Boolean UseFormattedValues() get(public) set(public)
+Aid.Xlsx.Conversion.CsvOptions property System.Char Delimiter() get(public) set(public)
+Aid.Xlsx.Conversion.CsvOptions property System.Char Quote() get(public) set(public)
+Aid.Xlsx.Conversion.CsvOptions property System.Globalization.CultureInfo Culture() get(public) set(public)
+Aid.Xlsx.Conversion.CsvOptions property System.String DateTimeFormat() get(public) set(public)
+Aid.Xlsx.Conversion.CsvOptions property System.Text.Encoding Encoding() get(public) set(public)
 Aid.Xlsx.Conversion.XlsConverter method public static System.Void Convert(System.IO.Stream source, System.IO.Stream destination)
 Aid.Xlsx.Conversion.XlsConverter method public static System.Void Convert(System.String sourcePath)
 Aid.Xlsx.Conversion.XlsConverter method public static System.Void Convert(System.String sourcePath, System.String destinationPath)
@@ -4443,6 +4462,8 @@ type Aid.Xlsx.Calculation.Blank class sealed : System.Object
 type Aid.Xlsx.Calculation.ExpressionParseException class  : System.Exception
 type Aid.Xlsx.Calculation.XlsxError enum sealed : System.Int32
 type Aid.Xlsx.Calculation.XlsxFormula class  : System.Object
+type Aid.Xlsx.Conversion.CsvConverter class abstract sealed : System.Object
+type Aid.Xlsx.Conversion.CsvOptions class sealed : System.Object
 type Aid.Xlsx.Conversion.XlsConverter class abstract sealed : System.Object
 type Aid.Xlsx.DataImport.Attributes.XlsxColumnAttribute class  : System.Attribute  [AttributeUsageAttribute(384,AllowMultiple=False,Inherited=False)]
 type Aid.Xlsx.DataImport.Attributes.XlsxIgnoreAttribute class sealed : System.Attribute  [AttributeUsageAttribute(384,Inherited=False)]

@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `CsvConverter` for reading CSV and TSV files into a workbook and writing a worksheet
+  as delimited text. The reader is streaming, supports quoted fields with embedded line
+  breaks, and infers numbers, booleans, and (optionally) dates without damaging values
+  with leading zeros.
+
+### Added
+
 - Add a complete set of user guides: data types and conversions, conditional formatting,
   data validation, comments and rich text, hyperlinks and sparklines, images and drawings,
   pivot tables, protection, troubleshooting, and a cookbook. Every page is cross-linked
