@@ -107,11 +107,11 @@ public static class CsvConverter
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
-        EnsureDifferentFiles(sourcePath, destinationPath);
+        ConversionPaths.EnsureDifferentFiles(sourcePath, destinationPath);
 
         CsvOptions validated = Validate(options);
         using var reader = new StreamReader(sourcePath, validated.Encoding, detectEncodingFromByteOrderMarks: true);
-        using XlsxWorkbook workbook = ToXlsx(reader, GetSheetName(sourcePath), validated);
+        using XlsxWorkbook workbook = ToXlsx(reader, ConversionPaths.GetSheetName(sourcePath), validated);
         SavePackage(workbook, destinationPath);
     }
 
@@ -164,7 +164,7 @@ public static class CsvConverter
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
-        EnsureDifferentFiles(sourcePath, destinationPath);
+        ConversionPaths.EnsureDifferentFiles(sourcePath, destinationPath);
         CsvOptions validated = Validate(options);
 
         using var workbook = new XlsxWorkbook(sourcePath);
@@ -350,29 +350,5 @@ public static class CsvConverter
         buffer.Position = 0;
         using FileStream destination = File.Create(destinationPath);
         buffer.CopyTo(destination);
-    }
-
-    private static void EnsureDifferentFiles(string sourcePath, string destinationPath)
-    {
-        StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-        if (string.Equals(Path.GetFullPath(sourcePath), Path.GetFullPath(destinationPath), comparison))
-            throw new ArgumentException("The source and destination must be different files.", nameof(destinationPath));
-    }
-
-    private static string GetSheetName(string sourcePath)
-    {
-        var name = Path.GetFileNameWithoutExtension(sourcePath);
-        var builder = new StringBuilder(name.Length);
-        foreach (var ch in name)
-        {
-            if (ch is '[' or ']' or ':' or '*' or '?' or '/' or '\\' or '\'')
-                continue;
-            builder.Append(ch);
-        }
-
-        var sanitized = builder.ToString().Trim('\'', ' ');
-        if (sanitized.Length == 0)
-            return "Sheet1";
-        return sanitized.Length <= 31 ? sanitized : sanitized[..31];
     }
 }

@@ -23,6 +23,7 @@ example and the baseline disagree, the baseline is authoritative.
 | --- | --- |
 | [Workbook files and streams](workbook-files.md) | Load and save options, streams, templates, `.xlsm`, workbook properties, defined names, and legacy `.xls` conversion. |
 | [CSV and TSV files](csv.md) | Read delimited text into a workbook and write a worksheet as CSV or TSV. |
+| [JSON files](json.md) | Read a JSON array of objects into a worksheet and write a worksheet as JSON. |
 | [Compatibility](compatibility.md) | Feature matrix, preservation rules, conversion limits, validation scope, and how CI verifies workbooks. |
 | [Performance](performance.md) | Measured load and save results, plus guidance for large workbooks and many styles. |
 | [NativeAOT and trimming](native-aot.md) | Compile-time row mapping, trim warnings, and publishing trimmed or NativeAOT applications. |

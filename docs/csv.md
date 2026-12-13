@@ -135,5 +135,6 @@ The converter uses no reflection, so it is compatible with trimming and NativeAO
 
 ## See also
 
+- [JSON files](json.md)
 - [Tables and data import](tables-and-data-import.md)
 - [Workbook files and streams](workbook-files.md)

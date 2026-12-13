@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as delimited text. The reader is streaming, supports quoted fields with embedded line
   breaks, and infers numbers, booleans, and (optionally) dates without damaging values
   with leading zeros.
+- Add `JsonSheetConverter` for reading a JSON array of objects into a worksheet and
+  writing a worksheet as JSON. It uses `System.Text.Json` without reflection, unions the
+  object properties across elements, and supports duplicate-name handling and optional
+  null properties.
 
 ### Added
 

@@ -35,6 +35,22 @@ Aid.Xlsx.Conversion.CsvOptions property System.Char Quote() get(public) set(publ
 Aid.Xlsx.Conversion.CsvOptions property System.Globalization.CultureInfo Culture() get(public) set(public)
 Aid.Xlsx.Conversion.CsvOptions property System.String DateTimeFormat() get(public) set(public)
 Aid.Xlsx.Conversion.CsvOptions property System.Text.Encoding Encoding() get(public) set(public)
+Aid.Xlsx.Conversion.JsonSheetConverter method public static Aid.Xlsx.Model.Workbooks.XlsxWorkbook ToXlsx(System.IO.TextReader source, System.String sheetName, Aid.Xlsx.Conversion.JsonSheetOptions? options = null)
+Aid.Xlsx.Conversion.JsonSheetConverter method public static System.Void ToJson(Aid.Xlsx.Model.Worksheets.IXlsxWorksheet worksheet, System.IO.TextWriter destination, Aid.Xlsx.Conversion.JsonSheetOptions? options = null)
+Aid.Xlsx.Conversion.JsonSheetConverter method public static System.Void ToJson(Aid.Xlsx.Model.Worksheets.IXlsxWorksheet worksheet, System.String destinationPath, Aid.Xlsx.Conversion.JsonSheetOptions? options = null)
+Aid.Xlsx.Conversion.JsonSheetConverter method public static System.Void ToJson(System.String sourcePath, System.String destinationPath, System.String? sheetName = null, Aid.Xlsx.Conversion.JsonSheetOptions? options = null)
+Aid.Xlsx.Conversion.JsonSheetConverter method public static System.Void ToXlsx(System.IO.Stream source, System.IO.Stream destination, Aid.Xlsx.Conversion.JsonSheetOptions? options = null)
+Aid.Xlsx.Conversion.JsonSheetConverter method public static System.Void ToXlsx(System.String sourcePath)
+Aid.Xlsx.Conversion.JsonSheetConverter method public static System.Void ToXlsx(System.String sourcePath, System.String destinationPath, Aid.Xlsx.Conversion.JsonSheetOptions? options = null)
+Aid.Xlsx.Conversion.JsonSheetOptions ctor public()
+Aid.Xlsx.Conversion.JsonSheetOptions property System.Boolean HasHeaderRow() get(public) set(public)
+Aid.Xlsx.Conversion.JsonSheetOptions property System.Boolean ParseDateTimes() get(public) set(public)
+Aid.Xlsx.Conversion.JsonSheetOptions property System.Boolean StyleHeaderRow() get(public) set(public)
+Aid.Xlsx.Conversion.JsonSheetOptions property System.Boolean UniquePropertyNames() get(public) set(public)
+Aid.Xlsx.Conversion.JsonSheetOptions property System.Boolean WriteIndented() get(public) set(public)
+Aid.Xlsx.Conversion.JsonSheetOptions property System.Boolean WriteNulls() get(public) set(public)
+Aid.Xlsx.Conversion.JsonSheetOptions property System.Globalization.CultureInfo Culture() get(public) set(public)
+Aid.Xlsx.Conversion.JsonSheetOptions property System.Text.Encoding Encoding() get(public) set(public)
 Aid.Xlsx.Conversion.XlsConverter method public static System.Void Convert(System.IO.Stream source, System.IO.Stream destination)
 Aid.Xlsx.Conversion.XlsConverter method public static System.Void Convert(System.String sourcePath)
 Aid.Xlsx.Conversion.XlsConverter method public static System.Void Convert(System.String sourcePath, System.String destinationPath)
@@ -4464,6 +4480,8 @@ type Aid.Xlsx.Calculation.XlsxError enum sealed : System.Int32
 type Aid.Xlsx.Calculation.XlsxFormula class  : System.Object
 type Aid.Xlsx.Conversion.CsvConverter class abstract sealed : System.Object
 type Aid.Xlsx.Conversion.CsvOptions class sealed : System.Object
+type Aid.Xlsx.Conversion.JsonSheetConverter class abstract sealed : System.Object
+type Aid.Xlsx.Conversion.JsonSheetOptions class sealed : System.Object
 type Aid.Xlsx.Conversion.XlsConverter class abstract sealed : System.Object
 type Aid.Xlsx.DataImport.Attributes.XlsxColumnAttribute class  : System.Attribute  [AttributeUsageAttribute(384,AllowMultiple=False,Inherited=False)]
 type Aid.Xlsx.DataImport.Attributes.XlsxIgnoreAttribute class sealed : System.Attribute  [AttributeUsageAttribute(384,Inherited=False)]
