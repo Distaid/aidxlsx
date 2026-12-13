@@ -62,14 +62,22 @@ jobs:
             printf '%s\n' "$issues"
             exit 1
           fi
+      - name: archive results
+        if: always()
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p artifacts/fuzz/reports
+          # The archive contains crashes, hangs and fuzzer_stats; AFL names them with
+          # colons, which upload-artifact rejects, so they are archived first.
+          if [ -d artifacts/fuzz/output ]; then
+            tar -czf "artifacts/fuzz/reports/fuzz-${TARGET}.tar.gz" -C artifacts/fuzz/output .
+          fi
       - name: upload results
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
           name: fuzz-${{ matrix.target }}
-          path: |
-            artifacts/fuzz/output/**/crashes/
-            artifacts/fuzz/output/**/hangs/
-            artifacts/fuzz/output/**/fuzzer_stats
+          path: artifacts/fuzz/reports/
           if-no-files-found: ignore
           retention-days: 30
