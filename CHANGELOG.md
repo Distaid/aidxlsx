@@ -41,18 +41,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Implement header and footer images: `IXlsxHFItem.AddImage` stores the picture in the
   package, writes the `&G` marker, and generates the legacy VML drawing and relationships
   Excel needs to render it. One image is allowed per header or footer section.
+- Add a complete set of user guides: data types and conversions, conditional formatting,
+  data validation, comments and rich text, hyperlinks and sparklines, images and drawings,
+  pivot tables, protection, troubleshooting, and a cookbook. Every page is cross-linked
+  from the documentation index and verified against the public API baseline.
 
 ### Fixed
 
 - `SaveAsync(Stream)` now writes a seekable destination from position 0 and truncates the
   bytes left after the new package, instead of appending the package after existing content.
-
-### Added
-
-- Add a complete set of user guides: data types and conversions, conditional formatting,
-  data validation, comments and rich text, hyperlinks and sparklines, images and drawings,
-  pivot tables, protection, troubleshooting, and a cookbook. Every page is cross-linked
-  from the documentation index and verified against the public API baseline.
 
 ### Changed
 
