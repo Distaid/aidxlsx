@@ -126,14 +126,18 @@ public class HeaderFooterImageTests
         var entries = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var entry in archive.Entries)
         {
-            if (entry.FullName.EndsWith(".xml", StringComparison.Ordinal)
+            var isText = entry.FullName.EndsWith(".xml", StringComparison.Ordinal)
                 || entry.FullName.EndsWith(".vml", StringComparison.Ordinal)
-                || entry.FullName.EndsWith(".rels", StringComparison.Ordinal))
+                || entry.FullName.EndsWith(".rels", StringComparison.Ordinal);
+            if (!isText)
             {
-                using var entryStream = entry.Open();
-                using var reader = new StreamReader(entryStream);
-                entries[entry.FullName] = reader.ReadToEnd();
+                entries[entry.FullName] = string.Empty;
+                continue;
             }
+
+            using var entryStream = entry.Open();
+            using var reader = new StreamReader(entryStream);
+            entries[entry.FullName] = reader.ReadToEnd();
         }
 
         return entries;
