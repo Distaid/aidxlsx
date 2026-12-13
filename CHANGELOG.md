@@ -40,6 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   package, writes the `&G` marker, and generates the legacy VML drawing and relationships
   Excel needs to render it. One image is allowed per header or footer section.
 
+### Fixed
+
+- `SaveAsync(Stream)` now writes a seekable destination from position 0 and truncates the
+  bytes left after the new package, instead of appending the package after existing content.
+
 ### Added
 
 - Add a complete set of user guides: data types and conversions, conditional formatting,

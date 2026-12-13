@@ -108,6 +108,8 @@ public sealed partial class XlsxWorkbook
         using var buffer = new MemoryStream();
         await Task.Run(() => SaveToBuffer(buffer, saveOptions), cancellationToken).ConfigureAwait(false);
         buffer.Position = 0;
+        if (destination.CanSeek)
+            destination.Position = 0;
         await buffer.CopyToAsync(destination, cancellationToken).ConfigureAwait(false);
         if (destination.CanSeek)
             destination.SetLength(destination.Position);

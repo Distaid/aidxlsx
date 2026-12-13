@@ -181,8 +181,9 @@ using (var workbook = await XlsxWorkbook.LoadAsync("input.xlsx"))
 ```
 
 For streams, the source of `LoadAsync` is copied into memory first, so it can be disposed
-after the call returns. `SaveAsync(Stream)` does not dispose the destination and, when the
-destination is seekable, sets its length to the end of the package.
+after the call returns. `SaveAsync(Stream)` does not dispose the destination; when the
+destination is seekable, it writes from position 0 and truncates the stream to the end of
+the package.
 
 The path overload of `SaveAsync` creates or truncates the destination only after the
 package has been built, but the write is still not a transactional replace. Use the

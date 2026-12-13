@@ -59,7 +59,7 @@ public class WorkbookAsyncTests
     }
 
     [Test]
-    public async Task TruncatesASeekableDestination()
+    public async Task OverwritesASeekableDestinationFromTheStart()
     {
         using var destination = new MemoryStream();
         destination.Write(new byte[4096], 0, 4096);
@@ -70,7 +70,10 @@ public class WorkbookAsyncTests
             await workbook.SaveAsync(destination);
         }
 
-        Assert.That(destination.Length, Is.LessThan(4096));
+        var packageBytes = destination.ToArray();
+        Assert.That(packageBytes.Length, Is.GreaterThan(1));
+        Assert.That(packageBytes[0], Is.EqualTo((byte)'P'));
+        Assert.That(packageBytes[1], Is.EqualTo((byte)'K'));
 
         destination.Position = 0;
         using var loaded = await XlsxWorkbook.LoadAsync(destination);
