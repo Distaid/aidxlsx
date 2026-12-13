@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Allow `IXlsxTable.Resize` on tables without a header row: rows can be added or removed,
   fields keep their names and indexes, and shrinking the range removes the fields outside
   the new columns.
+- Add above-average and below-average conditional formatting rules
+  (`WhenIsAboveAverage`, `WhenIsBelowAverage`) and a public `Priority` property that controls
+  rule order; the `aboveAverage` and `equalAverage` attributes are read and written.
 
 ### Added
 

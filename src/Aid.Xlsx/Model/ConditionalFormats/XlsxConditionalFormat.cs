@@ -152,11 +152,30 @@ internal class XlsxConditionalFormat : IXlsxDxfContainer, IXlsxConditionalFormat
 
     public Guid Id { get; internal set; }
 
+    private int _priority;
+
     /// <summary>
     /// Priority of formatting rule. Lower values have higher priority than higher values.
     /// Minimum value is 1. It is basically used for ordering of CF during saving.
     /// </summary>
-    internal int Priority { get; set; }
+    public int Priority
+    {
+        get => _priority;
+        set => _priority = value >= 1
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(value), "The priority must be at least 1.");
+    }
+
+    /// <summary>
+    /// Whether an above-average rule highlights values above the average (the default) or
+    /// below it.
+    /// </summary>
+    public bool AboveAverage { get; set; } = true;
+
+    /// <summary>
+    /// Whether an above-average rule also matches values equal to the average.
+    /// </summary>
+    public bool EqualAverage { get; set; }
 
     public XlsxDxfValue? FormatValue { get; set; }
 
@@ -467,6 +486,24 @@ internal class XlsxConditionalFormat : IXlsxDxfContainer, IXlsxConditionalFormat
         Percent = topBottomType == XlsxTopBottomType.Percent;
         ConditionalFormatType = XlsxConditionalFormatType.Top10;
         Bottom = true;
+        return Style;
+    }
+
+    public IXlsxStyle WhenIsAboveAverage(bool equalAverage = false)
+    {
+        return SetAboveAverage(aboveAverage: true, equalAverage);
+    }
+
+    public IXlsxStyle WhenIsBelowAverage(bool equalAverage = false)
+    {
+        return SetAboveAverage(aboveAverage: false, equalAverage);
+    }
+
+    private IXlsxStyle SetAboveAverage(bool aboveAverage, bool equalAverage)
+    {
+        ConditionalFormatType = XlsxConditionalFormatType.AboveAverage;
+        AboveAverage = aboveAverage;
+        EqualAverage = equalAverage;
         return Style;
     }
 

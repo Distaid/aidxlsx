@@ -76,6 +76,7 @@ workbook.SaveAs("orders.xlsx");
 | Blank and error | `WhenIsBlank`, `WhenNotBlank`, `WhenIsError`, `WhenNotError` |
 | Duplicates | `WhenIsDuplicate`, `WhenIsUnique` |
 | Top and bottom | `WhenIsTop(count, XlsxTopBottomType)`, `WhenIsBottom(count, ...)` |
+| Above and below average | `WhenIsAboveAverage(equalAverage)`, `WhenIsBelowAverage(equalAverage)` |
 | Date periods | `WhenDateIs(XlsxTimePeriod)` |
 | Formula | `WhenIsTrue(formula)` |
 | Visual rules | `DataBar(...)`, `ColorScale()`, `IconSet(...)` |
@@ -117,9 +118,19 @@ workbook.SaveAs("rules.xlsx");
   XlsxTopBottomType.Items)` is the default.
 - `XlsxTimePeriod` supports `Yesterday`, `Today`, `Tomorrow`, `InTheLast7Days`, `LastWeek`,
   `ThisWeek`, `NextWeek`, `LastMonth`, `ThisMonth`, and `NextMonth`.
-- Above-average and below-average rules are not authorable: there is no `When*` method for
-  them, and saving a workbook that contains such a loaded rule throws
-  `NotImplementedException`.
+- Average rules compare cells with the average of the rule's range. `equalAverage: true`
+  includes cells equal to the average:
+
+```csharp
+sheet.Range("F2:F20").AddConditionalFormat()
+    .WhenIsAboveAverage().Fill.SetBackgroundColor(XlsxColor.LightGreen);
+
+sheet.Range("G2:G20").AddConditionalFormat()
+    .WhenIsBelowAverage(equalAverage: true).Font.SetItalic();
+```
+
+  Loaded rules keep the `aboveAverage` and `equalAverage` attributes when the workbook is
+  saved again.
 - Text rules are case-insensitive matches implemented with `SEARCH`, `LEFT`, and `RIGHT`
   formulas, so wildcard characters in the search text are treated literally.
 
@@ -292,8 +303,8 @@ workbook.SaveAs("icons.xlsx");
 
 ## Priority, ordering, and removal
 
-Rules have no public priority property. Their precedence follows the order in which they were
-added, and Aid.Xlsx renumbers the `priority` attribute from 1 when the workbook is saved.
+Rules have a public `Priority` property. Lower values are evaluated first, the minimum is 1,
+and saving renumbers the `priority` attribute of the worksheet's rules from 1 in that order.
 
 ```csharp
 using Aid.Xlsx.Model.ConditionalFormats;
@@ -307,10 +318,12 @@ var sheet = workbook.Worksheets.Add("Priority");
 var high = sheet.Range("A2:A20").AddConditionalFormat();
 high.WhenGreaterThan(100).Fill.SetBackgroundColor(XlsxColor.Red);
 high.SetStopIfTrue();
+high.Priority = 1;
 
 // Second rule for the same cells: used only where the first rule did not match.
-sheet.Range("A2:A20").AddConditionalFormat()
-    .WhenGreaterThan(50).Fill.SetBackgroundColor(XlsxColor.Yellow);
+var medium = sheet.Range("A2:A20").AddConditionalFormat();
+medium.WhenGreaterThan(50).Fill.SetBackgroundColor(XlsxColor.Yellow);
+medium.Priority = 2;
 
 // Remove selected rules, or all of them.
 sheet.ConditionalFormats.Remove(cf => cf.ConditionalFormatType == XlsxConditionalFormatType.Top10);

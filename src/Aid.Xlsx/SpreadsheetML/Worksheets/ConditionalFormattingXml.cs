@@ -91,7 +91,9 @@ internal static class ConditionalFormattingXml
             {
                 ConditionalFormatType = ReadValue(RuleTypes, type),
                 StopIfTrue = (bool?)rule.Attribute("stopIfTrue") ?? false,
-                Priority = (int?)rule.Attribute("priority") ?? int.MaxValue
+                Priority = (int?)rule.Attribute("priority") ?? int.MaxValue,
+                AboveAverage = (bool?)rule.Attribute("aboveAverage") ?? true,
+                EqualAverage = (bool?)rule.Attribute("equalAverage") ?? false
             };
             if ((uint?)rule.Attribute("dxfId") is { } dxfId)
                 format.FormatValue = worksheet.Workbook.Styles.DifferentialFormats[checked((int)dxfId)];
@@ -267,6 +269,12 @@ internal static class ConditionalFormattingXml
                 break;
             case XlsxConditionalFormatType.IsUnique:
             case XlsxConditionalFormatType.IsDuplicate:
+                break;
+            case XlsxConditionalFormatType.AboveAverage:
+                if (!format.AboveAverage)
+                    rule.Add(new XAttribute("aboveAverage", "0"));
+                if (format.EqualAverage)
+                    rule.Add(new XAttribute("equalAverage", "1"));
                 break;
             default:
                 throw new NotImplementedException($"Conditional formatting rule '{format.ConditionalFormatType}' is not implemented.");

@@ -133,6 +133,22 @@ public interface IXlsxConditionalFormat
 
     IXlsxStyle WhenIsBottom(int value, XlsxTopBottomType topBottomType);
 
+    /// <summary>
+    /// Highlights cells above the average of the range.
+    /// </summary>
+    /// <param name="equalAverage">
+    /// When <see langword="true"/>, cells equal to the average are highlighted too.
+    /// </param>
+    IXlsxStyle WhenIsAboveAverage(bool equalAverage = false);
+
+    /// <summary>
+    /// Highlights cells below the average of the range.
+    /// </summary>
+    /// <param name="equalAverage">
+    /// When <see langword="true"/>, cells equal to the average are highlighted too.
+    /// </param>
+    IXlsxStyle WhenIsBelowAverage(bool equalAverage = false);
+
     IXlsxCFColorScaleMin ColorScale();
 
     IXlsxCFDataBarMin DataBar(XlsxColor color, bool showBarOnly = false);
@@ -154,6 +170,13 @@ public interface IXlsxConditionalFormat
     bool ShowBarOnly { get; }
 
     bool StopIfTrue { get; }
+
+    /// <summary>
+    /// Priority of the rule. Lower values are evaluated first; the minimum is 1. Saving
+    /// renumbers the rules of a worksheet according to this order.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is less than 1.</exception>
+    int Priority { get; set; }
 
     /// <summary>
     /// The first of the <see cref="Ranges"/>.
