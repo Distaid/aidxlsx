@@ -385,17 +385,28 @@ jobs:
           set -euo pipefail
           version='${{ needs.version.outputs.version }}'
           if [ -f CHANGELOG.md ]; then
-            awk -v v="$version" '
-              index($0, "## [" v "]") == 1 { printing = 1; next }
-              printing && /^(## \[|\[[^]]+\]:)/ { exit }
-              printing { print }
-            ' CHANGELOG.md > artifacts/release-notes.md
+            # Join the hard-wrapped lines of each paragraph and list item: GitHub renders
+            # a newline inside a release body as a line break, which makes the notes ragged.
+            extract_notes() {
+              awk -v header="$1" '
+                function flush() {
+                  if (line != "") print line
+                  line = ""
+                }
+                index($0, header) == 1 { printing = 1; next }
+                printing && /^(## \[|\[[^]]+\]:)/ { flush(); exit }
+                !printing { next }
+                /^[[:space:]]*$/ { flush(); print ""; next }
+                /^#/ { flush(); print; next }
+                /^- / { flush(); line = $0; next }
+                { sub(/^[[:space:]]+/, "", $0); if (line == "") line = $0; else line = line " " $0 }
+                END { flush() }
+              ' CHANGELOG.md
+            }
+
+            extract_notes "## [$version]" > artifacts/release-notes.md
             if [ ! -s artifacts/release-notes.md ]; then
-              awk '
-                /^## \[Unreleased\]$/ { printing = 1; next }
-                printing && /^(## \[|\[[^]]+\]:)/ { exit }
-                printing { print }
-              ' CHANGELOG.md > artifacts/release-notes.md
+              extract_notes "## [Unreleased]" > artifacts/release-notes.md
             fi
           fi
           if [ ! -s artifacts/release-notes.md ]; then
