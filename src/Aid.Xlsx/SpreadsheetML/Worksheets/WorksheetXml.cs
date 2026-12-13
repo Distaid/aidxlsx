@@ -349,9 +349,19 @@ internal sealed partial class WorksheetXml(XElement root)
                 view.AddFirst(pane);
             }
             split = columns == 0 ? "bottomLeft" : rows == 0 ? "topRight" : "bottomRight";
-            pane.SetAttributeValue("state", "frozenSplit");
-            pane.SetAttributeValue("xSplit", columns);
-            pane.SetAttributeValue("ySplit", rows);
+            if (settings.HasSplitPanes)
+            {
+                pane.SetAttributeValue("state", "split");
+                pane.SetAttributeValue("xSplit", SplitPane.GetColumnOffset(sheet, columns));
+                pane.SetAttributeValue("ySplit", SplitPane.GetRowOffset(sheet, rows));
+            }
+            else
+            {
+                pane.SetAttributeValue("state", "frozenSplit");
+                pane.SetAttributeValue("xSplit", columns);
+                pane.SetAttributeValue("ySplit", rows);
+            }
+
             pane.SetAttributeValue("activePane", split);
             pane.SetAttributeValue("topLeftCell", XlsxHelper.GetColumnLetterFromNumber(columns + 1) + (rows + 1).ToInvariantString());
         }

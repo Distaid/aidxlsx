@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add above-average and below-average conditional formatting rules
   (`WhenIsAboveAverage`, `WhenIsBelowAverage`) and a public `Priority` property that controls
   rule order; the `aboveAverage` and `equalAverage` attributes are read and written.
+- Add movable split panes: `IXlsxSheetView.Split(rows, columns)` writes `state="split"` with
+  offsets derived from the current column widths and row heights, and `HasSplitPanes`
+  reports the mode. Frozen panes keep the previous behavior.
 
 ### Added
 

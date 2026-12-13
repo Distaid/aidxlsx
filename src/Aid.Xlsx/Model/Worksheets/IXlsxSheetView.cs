@@ -20,6 +20,19 @@ public interface IXlsxSheetView
     int SplitRow { get; set; }
 
     /// <summary>
+    /// Gets a value indicating whether the sheet uses movable split panes instead of frozen
+    /// panes.
+    /// </summary>
+    bool HasSplitPanes { get; }
+
+    /// <summary>
+    /// Splits the window after the given number of rows and columns. A zero keeps that axis
+    /// unsplit; calling this method switches the sheet from frozen to split panes.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">A count is negative.</exception>
+    void Split(int rows, int columns);
+
+    /// <summary>
     /// Gets or sets the location of the top left visible cell
     /// </summary>
     /// <value>

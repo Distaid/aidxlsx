@@ -393,9 +393,11 @@ workbook.SaveAs("worksheets.xlsx");
   It does not copy comments.
 - `sheet.Delete()` and `workbook.Worksheets.Delete(name)` remove the sheet and its part on
   save; a deleted sheet cannot be copied.
-- `Freeze`, `FreezeRows`, and `FreezeColumns` add frozen panes. `SplitRow` and `SplitColumn`
-  set the same split without choosing the frozen form: Aid.Xlsx always writes frozen panes, so
-  a free split that scrolls on both sides is not available.
+- `Freeze`, `FreezeRows`, and `FreezeColumns` add frozen panes. `Split(rows, columns)`
+  creates movable split panes instead; a zero keeps that axis unsplit, the offsets are
+  computed from the current column widths and row heights, and `HasSplitPanes` reports the
+  mode. `SplitRow` and `SplitColumn` alone keep the frozen form, and any `Freeze*` call
+  switches the sheet back to frozen panes.
 - `ZoomScale` is clamped to 10 to 400 and omitted at 100. The view mode is set with
   `SheetView.SetView`: `XlsxSheetViewOptions.Normal`, `PageBreakPreview`, or `PageLayout`.
   `ShowGridLines`, `ShowRowColHeaders`, `ShowFormulas`, `ShowZeros`, and `RightToLeft` are

@@ -26,6 +26,7 @@ internal class XlsxSheetView : IXlsxSheetView
     {
         this.SplitRow = sheetView.SplitRow;
         this.SplitColumn = sheetView.SplitColumn;
+        this.HasSplitPanes = sheetView.HasSplitPanes;
         this.FreezePanes = sheetView.FreezePanes;
         this.TopLeftCellAddress = new XlsxAddress(this.Worksheet, sheetView.TopLeftCellAddress.RowNumber, sheetView.TopLeftCellAddress.ColumnNumber, sheetView.TopLeftCellAddress.FixedRow, sheetView.TopLeftCellAddress.FixedColumn);
     }
@@ -33,6 +34,8 @@ internal class XlsxSheetView : IXlsxSheetView
     public bool FreezePanes { get; set; }
     public int SplitColumn { get; set; }
     public int SplitRow { get; set; }
+
+    public bool HasSplitPanes { get; internal set; }
 
     IXlsxAddress IXlsxSheetView.TopLeftCellAddress { get => TopLeftCellAddress; set => TopLeftCellAddress = (XlsxAddress)value; }
 
@@ -84,6 +87,7 @@ internal class XlsxSheetView : IXlsxSheetView
 
     public void Freeze(int rows, int columns)
     {
+        HasSplitPanes = false;
         SplitRow = rows;
         SplitColumn = columns;
         FreezePanes = true;
@@ -91,14 +95,27 @@ internal class XlsxSheetView : IXlsxSheetView
 
     public void FreezeColumns(int columns)
     {
+        HasSplitPanes = false;
         SplitColumn = columns;
         FreezePanes = true;
     }
 
     public void FreezeRows(int rows)
     {
+        HasSplitPanes = false;
         SplitRow = rows;
         FreezePanes = true;
+    }
+
+    public void Split(int rows, int columns)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(rows);
+        ArgumentOutOfRangeException.ThrowIfNegative(columns);
+
+        SplitRow = rows;
+        SplitColumn = columns;
+        HasSplitPanes = rows > 0 || columns > 0;
+        FreezePanes = false;
     }
 
     public IXlsxSheetView SetView(XlsxSheetViewOptions value)

@@ -248,6 +248,14 @@ internal static class WorksheetPartReader
             if ((double?)pane.Attribute("ySplit") is { } ySplit)
                 ws.SheetView.SplitRow = (int)ySplit;
         }
+        else if ((string)pane?.Attribute("state") is "split")
+        {
+            ws.SheetView.HasSplitPanes = true;
+            if ((double?)pane.Attribute("xSplit") is { } xSplit)
+                ws.SheetView.SplitColumn = SplitPane.GetColumnCount(ws, (int)Math.Round(xSplit));
+            if ((double?)pane.Attribute("ySplit") is { } ySplit)
+                ws.SheetView.SplitRow = SplitPane.GetRowCount(ws, (int)Math.Round(ySplit));
+        }
 
         if ((string)view.Attribute("topLeftCell") is { } topLeft && XlsxHelper.IsValidA1Address(topLeft))
             ws.SheetView.TopLeftCellAddress = ws.Cell(topLeft).Address;
