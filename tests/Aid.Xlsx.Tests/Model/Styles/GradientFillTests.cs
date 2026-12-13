@@ -13,13 +13,13 @@ public class GradientFillTests
     public void WritesAndReadsLinearGradient()
     {
         using var workbook = CreateWorkbook();
-        var cell = workbook.Worksheet(1).Cell("A1");
-        cell.Style.Fill.SetLinearGradient(45, [
+        workbook.Worksheet(1).Cell("A1").Style.Fill.SetLinearGradient(45, [
             new XlsxGradientStop(0, XlsxColor.Red),
             new XlsxGradientStop(1, XlsxColor.Blue),
         ]);
 
-        var styles = SaveAndReadStylesXml(workbook);
+        using var stream = SaveToStream(workbook);
+        var styles = ReadStylesXml(stream);
         Assert.Multiple(() =>
         {
             Assert.That(styles, Does.Contain("gradientFill"));
@@ -28,7 +28,7 @@ public class GradientFillTests
             Assert.That(styles, Does.Contain("position=\"1\""));
         });
 
-        using var reloaded = Reload(workbook);
+        using var reloaded = new XlsxWorkbook(stream);
         var fill = reloaded.Worksheet(1).Cell("A1").Style.Fill;
         Assert.Multiple(() =>
         {
@@ -51,7 +51,8 @@ public class GradientFillTests
             new XlsxGradientStop(1, XlsxColor.Black),
         ]);
 
-        var styles = SaveAndReadStylesXml(workbook);
+        using var stream = SaveToStream(workbook);
+        var styles = ReadStylesXml(stream);
         Assert.Multiple(() =>
         {
             Assert.That(styles, Does.Contain("gradientFill"));
@@ -60,7 +61,7 @@ public class GradientFillTests
             Assert.That(styles, Does.Contain("bottom=\"0.9\""));
         });
 
-        using var reloaded = Reload(workbook);
+        using var reloaded = new XlsxWorkbook(stream);
         var gradient = reloaded.Worksheet(1).Cell("A1").Style.Fill.Gradient;
         Assert.Multiple(() =>
         {
@@ -99,7 +100,8 @@ public class GradientFillTests
             .WhenGreaterThan(0)
             .Fill.SetLinearGradient(90, [new XlsxGradientStop(0, XlsxColor.Red), new XlsxGradientStop(1, XlsxColor.Blue)]);
 
-        var styles = SaveAndReadStylesXml(workbook);
+        using var stream = SaveToStream(workbook);
+        var styles = ReadStylesXml(stream);
         Assert.That(styles, Does.Contain("gradientFill"));
     }
 
@@ -135,22 +137,22 @@ public class GradientFillTests
         return workbook;
     }
 
-    private static XlsxWorkbook Reload(XlsxWorkbook workbook)
+    private static MemoryStream SaveToStream(XlsxWorkbook workbook)
     {
-        using var stream = new MemoryStream();
+        var stream = new MemoryStream();
         workbook.SaveAs(stream);
         stream.Position = 0;
-        return new XlsxWorkbook(stream);
+        return stream;
     }
 
-    private static string SaveAndReadStylesXml(XlsxWorkbook workbook)
+    private static string ReadStylesXml(MemoryStream stream)
     {
-        using var stream = new MemoryStream();
-        workbook.SaveAs(stream);
         stream.Position = 0;
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true);
         using var entry = archive.GetEntry("xl/styles.xml")!.Open();
         using var reader = new StreamReader(entry);
-        return reader.ReadToEnd();
+        var xml = reader.ReadToEnd();
+        stream.Position = 0;
+        return xml;
     }
 }
