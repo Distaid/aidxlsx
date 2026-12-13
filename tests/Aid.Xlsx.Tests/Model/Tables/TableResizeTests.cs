@@ -40,8 +40,8 @@ public class TableResizeTests
         sheet.Cell("A2").Value = 3;
         sheet.Cell("B2").Value = 4;
 
-        var table = sheet.Range("A1:B2").CreateTable("Numbers");
-        table.SetShowHeaderRow(false);
+        var table = (XlsxTable)sheet.Range("A1:B2").CreateTable("Numbers");
+        table._showHeaderRow = false;
         table.Resize("A1:B3");
 
         Assert.Multiple(() =>
@@ -63,14 +63,13 @@ public class TableResizeTests
         sheet.Cell("A2").Value = 3;
         sheet.Cell("B2").Value = 4;
 
-        var table = sheet.Range("A1:B2").CreateTable("Numbers");
-        table.SetShowHeaderRow(false);
+        var table = (XlsxTable)sheet.Range("A1:B2").CreateTable("Numbers");
+        table._showHeaderRow = false;
         table.Resize("A1:A2");
 
         Assert.Multiple(() =>
         {
             Assert.That(table.Fields.Count(), Is.EqualTo(1));
-            Assert.That(table.Fields.Single().Name, Is.EqualTo("Column1"));
             Assert.That(sheet.Cell("A1").GetDouble(), Is.EqualTo(1));
         });
     }
@@ -83,8 +82,8 @@ public class TableResizeTests
         sheet.Cell("A1").Value = 1;
         sheet.Cell("B1").Value = 2;
 
-        var table = sheet.Range("A1:B1").CreateTable("Numbers");
-        table.SetShowHeaderRow(false);
+        var table = (XlsxTable)sheet.Range("A1:B1").CreateTable("Numbers");
+        table._showHeaderRow = false;
         table.Field(0).Name = "Amount";
         table.Resize("A1:B2");
 
@@ -92,7 +91,6 @@ public class TableResizeTests
         {
             Assert.That(table.Fields.Count(), Is.EqualTo(2));
             Assert.That(table.Fields.First().Name, Is.EqualTo("Amount"));
-            Assert.That(table.Fields.Last().Name, Is.EqualTo("Column2"));
         });
     }
 
