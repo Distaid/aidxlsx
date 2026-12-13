@@ -124,6 +124,18 @@ hatch.PatternType = XlsxFillPatternValues.LightGrid;
 hatch.PatternColor = XlsxColor.Red;
 hatch.BackgroundColor = XlsxColor.White;
 
+// A linear gradient from red to blue at 45 degrees.
+sheet.Range("A5:B5").Style.Fill.SetLinearGradient(45, [
+    new XlsxGradientStop(0, XlsxColor.Red),
+    new XlsxGradientStop(1, XlsxColor.Blue),
+]);
+
+// A path gradient: white inside an inner rectangle, black at the cell borders.
+sheet.Range("A7:B7").Style.Fill.SetPathGradient(0.3, 0.7, 0.2, 0.8, [
+    new XlsxGradientStop(0, XlsxColor.White),
+    new XlsxGradientStop(1, XlsxColor.Black),
+]);
+
 workbook.SaveAs("bands.xlsx");
 ```
 
@@ -136,7 +148,12 @@ workbook.SaveAs("bands.xlsx");
   `XlsxColor.FromArgb`, `XlsxColor.FromHtml("#RRGGBB")`, `XlsxColor.FromIndex`,
   `XlsxColor.FromTheme`, plus `XlsxColor.Automatic` and `XlsxColor.NoColor`. `workbook.Theme`
   exposes the theme palette and `ResolveThemeColor` turns a `XlsxThemeColor` into an RGB value.
-- Gradient fills are not exposed by the public API; `IXlsxFill` is pattern-only.
+- `SetLinearGradient(degrees, stops)` and `SetPathGradient(left, right, top, bottom, stops)`
+  replace the fill with a gradient. The angle is 0 to 360 degrees; path fractions are 0 to 1
+  with `left <= right` and `top <= bottom`; stop positions are 0 to 1 and must be unique.
+  `HasGradient` and `Gradient` read the fill back, and setting `BackgroundColor` or
+  `PatternType` replaces a gradient with a pattern fill. Conditional formatting uses the same
+  fill API, so its differential formats can carry a gradient too.
 
 ## Borders
 

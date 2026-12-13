@@ -64,6 +64,36 @@ public interface IXlsxFill : IEquatable<IXlsxFill>
     XlsxFillPatternValues PatternType { get; set; }
 
     /// <summary>
+    /// Gets a value indicating whether the fill is a gradient fill rather than a pattern fill.
+    /// </summary>
+    bool HasGradient { get; }
+
+    /// <summary>
+    /// Gets the gradient of the fill, or <see langword="null"/> when the fill is a pattern.
+    /// </summary>
+    XlsxGradientFill? Gradient { get; }
+
+    /// <summary>
+    /// Replaces the fill with a linear gradient. The angle is in degrees from 0 to 360.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The angle is outside 0 to 360.</exception>
+    /// <exception cref="ArgumentException">Stop positions are duplicated.</exception>
+    IXlsxStyle SetLinearGradient(double degrees, IReadOnlyList<XlsxGradientStop> stops);
+
+    /// <summary>
+    /// Replaces the fill with a path gradient. The inner rectangle is defined by fractions
+    /// from 0 to 1 of the cell width and height.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">A fraction is outside 0 to 1.</exception>
+    /// <exception cref="ArgumentException">The rectangle is inverted or stop positions are duplicated.</exception>
+    IXlsxStyle SetPathGradient(
+        double innerLeft,
+        double innerRight,
+        double innerTop,
+        double innerBottom,
+        IReadOnlyList<XlsxGradientStop> stops);
+
+    /// <summary>
     /// Set the background color of a fill.
     /// </summary>
     /// <inheritdoc cref="BackgroundColor"/>

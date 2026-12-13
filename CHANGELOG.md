@@ -33,6 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add movable split panes: `IXlsxSheetView.Split(rows, columns)` writes `state="split"` with
   offsets derived from the current column widths and row heights, and `HasSplitPanes`
   reports the mode. Frozen panes keep the previous behavior.
+- Expose gradient fills: `IXlsxFill.SetLinearGradient` and `SetPathGradient` with
+  `XlsxGradientStop` lists, plus `HasGradient` and `Gradient` for reading. Cell styles and
+  conditional-format differential formats both support gradients.
 
 ### Added
 

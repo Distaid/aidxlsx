@@ -53,6 +53,27 @@ internal sealed partial class XlsxFillCellFormat(XlsxCellFormat parent)
         }, value);
     }
 
+    private XlsxGradientFill? GradientValue => XlsxGradientFill.FromFill(_parent.Resolve(static x => x.Fill));
+
+    private IXlsxStyle SetLinearGradient(double degrees, IReadOnlyList<XlsxGradientStop> stops)
+    {
+        var gradient = XlsxGradientFill.CreateLinear(degrees, stops);
+        _parent.ModifyFill(static (_, value) => new XlsxFillFormatValue(value.ToLinear()), gradient);
+        return _parent;
+    }
+
+    private IXlsxStyle SetPathGradient(
+        double innerLeft,
+        double innerRight,
+        double innerTop,
+        double innerBottom,
+        IReadOnlyList<XlsxGradientStop> stops)
+    {
+        var gradient = XlsxGradientFill.CreatePath(innerLeft, innerRight, innerTop, innerBottom, stops);
+        _parent.ModifyFill(static (_, value) => new XlsxFillFormatValue(value.ToPath()), gradient);
+        return _parent;
+    }
+
     public override bool Equals(object? obj)
     {
         return obj is IXlsxFill other && (this as IEquatable<IXlsxFill>).Equals(other);

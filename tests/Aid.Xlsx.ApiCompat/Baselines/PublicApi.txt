@@ -3150,11 +3150,15 @@ Aid.Xlsx.Model.Styles.IXlsxBorder property Aid.Xlsx.Model.Styles.XlsxBorderStyle
 Aid.Xlsx.Model.Styles.IXlsxBorder property System.Boolean DiagonalDown() get(public abstract) set(public abstract)
 Aid.Xlsx.Model.Styles.IXlsxBorder property System.Boolean DiagonalUp() get(public abstract) set(public abstract)
 Aid.Xlsx.Model.Styles.IXlsxFill method public abstract Aid.Xlsx.Model.Styles.IXlsxStyle SetBackgroundColor(Aid.Xlsx.Model.Styles.Colors.XlsxColor value)
+Aid.Xlsx.Model.Styles.IXlsxFill method public abstract Aid.Xlsx.Model.Styles.IXlsxStyle SetLinearGradient(System.Double degrees, System.Collections.Generic.IReadOnlyList`1<Aid.Xlsx.Model.Styles.XlsxGradientStop> stops)
+Aid.Xlsx.Model.Styles.IXlsxFill method public abstract Aid.Xlsx.Model.Styles.IXlsxStyle SetPathGradient(System.Double innerLeft, System.Double innerRight, System.Double innerTop, System.Double innerBottom, System.Collections.Generic.IReadOnlyList`1<Aid.Xlsx.Model.Styles.XlsxGradientStop> stops)
 Aid.Xlsx.Model.Styles.IXlsxFill method public abstract Aid.Xlsx.Model.Styles.IXlsxStyle SetPatternColor(Aid.Xlsx.Model.Styles.Colors.XlsxColor value)
 Aid.Xlsx.Model.Styles.IXlsxFill method public abstract Aid.Xlsx.Model.Styles.IXlsxStyle SetPatternType(Aid.Xlsx.Model.Styles.XlsxFillPatternValues value)
 Aid.Xlsx.Model.Styles.IXlsxFill property Aid.Xlsx.Model.Styles.Colors.XlsxColor BackgroundColor() get(public abstract) set(public abstract)
 Aid.Xlsx.Model.Styles.IXlsxFill property Aid.Xlsx.Model.Styles.Colors.XlsxColor PatternColor() get(public abstract) set(public abstract)
 Aid.Xlsx.Model.Styles.IXlsxFill property Aid.Xlsx.Model.Styles.XlsxFillPatternValues PatternType() get(public abstract) set(public abstract)
+Aid.Xlsx.Model.Styles.IXlsxFill property Aid.Xlsx.Model.Styles.XlsxGradientFill? Gradient() get(public abstract)
+Aid.Xlsx.Model.Styles.IXlsxFill property System.Boolean HasGradient() get(public abstract)
 Aid.Xlsx.Model.Styles.IXlsxFont method public abstract Aid.Xlsx.Model.Styles.IXlsxStyle SetBold()
 Aid.Xlsx.Model.Styles.IXlsxFont method public abstract Aid.Xlsx.Model.Styles.IXlsxStyle SetBold(System.Boolean value)
 Aid.Xlsx.Model.Styles.IXlsxFont method public abstract Aid.Xlsx.Model.Styles.IXlsxStyle SetFontCharSet(Aid.Xlsx.Model.Styles.XlsxFontCharSet value)
@@ -3312,6 +3316,21 @@ Aid.Xlsx.Model.Styles.XlsxFontVerticalTextAlignmentValues field public System.In
 Aid.Xlsx.Model.Styles.XlsxFontVerticalTextAlignmentValues field public static Aid.Xlsx.Model.Styles.XlsxFontVerticalTextAlignmentValues Baseline = 0
 Aid.Xlsx.Model.Styles.XlsxFontVerticalTextAlignmentValues field public static Aid.Xlsx.Model.Styles.XlsxFontVerticalTextAlignmentValues Subscript = 1
 Aid.Xlsx.Model.Styles.XlsxFontVerticalTextAlignmentValues field public static Aid.Xlsx.Model.Styles.XlsxFontVerticalTextAlignmentValues Superscript = 2
+Aid.Xlsx.Model.Styles.XlsxGradientFill method public static Aid.Xlsx.Model.Styles.XlsxGradientFill CreateLinear(System.Double degrees, System.Collections.Generic.IReadOnlyList`1<Aid.Xlsx.Model.Styles.XlsxGradientStop> stops)
+Aid.Xlsx.Model.Styles.XlsxGradientFill method public static Aid.Xlsx.Model.Styles.XlsxGradientFill CreatePath(System.Double innerLeft, System.Double innerRight, System.Double innerTop, System.Double innerBottom, System.Collections.Generic.IReadOnlyList`1<Aid.Xlsx.Model.Styles.XlsxGradientStop> stops)
+Aid.Xlsx.Model.Styles.XlsxGradientFill property Aid.Xlsx.Model.Styles.XlsxGradientFillType Type() get(public)
+Aid.Xlsx.Model.Styles.XlsxGradientFill property System.Collections.Generic.IReadOnlyList`1<Aid.Xlsx.Model.Styles.XlsxGradientStop> Stops() get(public)
+Aid.Xlsx.Model.Styles.XlsxGradientFill property System.Double Degrees() get(public)
+Aid.Xlsx.Model.Styles.XlsxGradientFill property System.Double InnerBottom() get(public)
+Aid.Xlsx.Model.Styles.XlsxGradientFill property System.Double InnerLeft() get(public)
+Aid.Xlsx.Model.Styles.XlsxGradientFill property System.Double InnerRight() get(public)
+Aid.Xlsx.Model.Styles.XlsxGradientFill property System.Double InnerTop() get(public)
+Aid.Xlsx.Model.Styles.XlsxGradientFillType field public System.Int32 value__
+Aid.Xlsx.Model.Styles.XlsxGradientFillType field public static Aid.Xlsx.Model.Styles.XlsxGradientFillType Linear = 0
+Aid.Xlsx.Model.Styles.XlsxGradientFillType field public static Aid.Xlsx.Model.Styles.XlsxGradientFillType Path = 1
+Aid.Xlsx.Model.Styles.XlsxGradientStop ctor public(System.Double position, Aid.Xlsx.Model.Styles.Colors.XlsxColor color)
+Aid.Xlsx.Model.Styles.XlsxGradientStop property Aid.Xlsx.Model.Styles.Colors.XlsxColor Color() get(public)
+Aid.Xlsx.Model.Styles.XlsxGradientStop property System.Double Position() get(public)
 Aid.Xlsx.Model.Styles.XlsxPredefinedFormat property System.Int32 General() get(public static)
 Aid.Xlsx.Model.Styles.XlsxPredefinedFormat+DateTime field public System.Int32 value__
 Aid.Xlsx.Model.Styles.XlsxPredefinedFormat+DateTime field public static Aid.Xlsx.Model.Styles.XlsxPredefinedFormat+DateTime DayMonthAbbrWithDash = 16
@@ -4419,6 +4438,10 @@ interface Aid.Xlsx.Model.Styles.XlsxFontVerticalTextAlignmentValues : System.ICo
 interface Aid.Xlsx.Model.Styles.XlsxFontVerticalTextAlignmentValues : System.IConvertible
 interface Aid.Xlsx.Model.Styles.XlsxFontVerticalTextAlignmentValues : System.IFormattable
 interface Aid.Xlsx.Model.Styles.XlsxFontVerticalTextAlignmentValues : System.ISpanFormattable
+interface Aid.Xlsx.Model.Styles.XlsxGradientFillType : System.IComparable
+interface Aid.Xlsx.Model.Styles.XlsxGradientFillType : System.IConvertible
+interface Aid.Xlsx.Model.Styles.XlsxGradientFillType : System.IFormattable
+interface Aid.Xlsx.Model.Styles.XlsxGradientFillType : System.ISpanFormattable
 interface Aid.Xlsx.Model.Styles.XlsxPredefinedFormat+DateTime : System.IComparable
 interface Aid.Xlsx.Model.Styles.XlsxPredefinedFormat+DateTime : System.IConvertible
 interface Aid.Xlsx.Model.Styles.XlsxPredefinedFormat+DateTime : System.IFormattable
@@ -4699,6 +4722,9 @@ type Aid.Xlsx.Model.Styles.XlsxFontFamilyNumberingValues enum sealed : System.In
 type Aid.Xlsx.Model.Styles.XlsxFontScheme enum sealed : System.Int32
 type Aid.Xlsx.Model.Styles.XlsxFontUnderlineValues enum sealed : System.Int32
 type Aid.Xlsx.Model.Styles.XlsxFontVerticalTextAlignmentValues enum sealed : System.Int32
+type Aid.Xlsx.Model.Styles.XlsxGradientFill class sealed : System.Object
+type Aid.Xlsx.Model.Styles.XlsxGradientFillType enum sealed : System.Int32
+type Aid.Xlsx.Model.Styles.XlsxGradientStop class sealed : System.Object
 type Aid.Xlsx.Model.Styles.XlsxPredefinedFormat class abstract sealed : System.Object
 type Aid.Xlsx.Model.Styles.XlsxPredefinedFormat+DateTime enum sealed : System.Int32
 type Aid.Xlsx.Model.Styles.XlsxPredefinedFormat+Number enum sealed : System.Int32

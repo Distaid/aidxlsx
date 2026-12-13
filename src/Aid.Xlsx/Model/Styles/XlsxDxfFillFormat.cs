@@ -72,6 +72,32 @@ internal class XlsxDxfFillFormat : IXlsxFill
         return _parent;
     }
 
+    bool IXlsxFill.HasGradient => GradientValue is not null;
+
+    XlsxGradientFill? IXlsxFill.Gradient => GradientValue;
+
+    IXlsxStyle IXlsxFill.SetLinearGradient(double degrees, IReadOnlyList<XlsxGradientStop> stops)
+    {
+        var gradient = XlsxGradientFill.CreateLinear(degrees, stops);
+        Modify(static (_, value) => new XlsxDifferentialFillValue(new XlsxFillFormatValue(value.ToLinear())), gradient);
+        return _parent;
+    }
+
+    IXlsxStyle IXlsxFill.SetPathGradient(
+        double innerLeft,
+        double innerRight,
+        double innerTop,
+        double innerBottom,
+        IReadOnlyList<XlsxGradientStop> stops)
+    {
+        var gradient = XlsxGradientFill.CreatePath(innerLeft, innerRight, innerTop, innerBottom, stops);
+        Modify(static (_, value) => new XlsxDifferentialFillValue(new XlsxFillFormatValue(value.ToPath())), gradient);
+        return _parent;
+    }
+
+    private XlsxGradientFill? GradientValue =>
+        _parent.Resolve(static format => format.Fill, static fill => XlsxGradientFill.FromDifferentialFill(fill));
+
     bool IEquatable<IXlsxFill>.Equals(IXlsxFill? other)
     {
         throw new NotSupportedException();

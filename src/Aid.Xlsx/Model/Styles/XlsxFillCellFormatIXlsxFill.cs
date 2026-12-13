@@ -22,6 +22,25 @@ internal sealed partial class XlsxFillCellFormat : IXlsxFill
         set => PatternType = value;
     }
 
+    bool IXlsxFill.HasGradient => GradientValue is not null;
+
+    XlsxGradientFill? IXlsxFill.Gradient => GradientValue;
+
+    IXlsxStyle IXlsxFill.SetLinearGradient(double degrees, IReadOnlyList<XlsxGradientStop> stops)
+    {
+        return SetLinearGradient(degrees, stops);
+    }
+
+    IXlsxStyle IXlsxFill.SetPathGradient(
+        double innerLeft,
+        double innerRight,
+        double innerTop,
+        double innerBottom,
+        IReadOnlyList<XlsxGradientStop> stops)
+    {
+        return SetPathGradient(innerLeft, innerRight, innerTop, innerBottom, stops);
+    }
+
     IXlsxStyle IXlsxFill.SetBackgroundColor(XlsxColor value)
     {
         BackgroundColor = value;
@@ -46,9 +65,11 @@ internal sealed partial class XlsxFillCellFormat : IXlsxFill
             return false;
 
         // This is a "business" equality, i.e. will both fills look the same.
-        // This is gradient fill, other can only represent pattern, regardless of what it actually is.
-        var isPatternFill = _parent.Resolve(static x => x.Fill.Pattern) is not null;
-        if (!isPatternFill)
+        XlsxGradientFill? gradient = GradientValue;
+        if (gradient is not null)
+            return gradient.Matches(other.Gradient);
+
+        if (_parent.Resolve(static x => x.Fill.Pattern) is null)
             return false;
 
         if (!HasFill(this) && !HasFill(other))
