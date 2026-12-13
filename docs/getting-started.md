@@ -23,7 +23,7 @@ Create a console application and add the package.
 ```sh
 dotnet new console --framework net11.0 --name WorkbookExample
 cd WorkbookExample
-dotnet add package Aid.Xlsx --version 2.0.1
+dotnet add package Aid.Xlsx --version 2.1.0
 ```
 
 For a .NET 10 application, use the 1.x package instead.
@@ -47,11 +47,11 @@ dotnet pack src/Aid.Xlsx/Aid.Xlsx.csproj -c Release -o artifacts/packages
 ```
 
 From the application directory, add the package without restoring, then restore from
-the local package folder and NuGet.org. Replace `2.0.1` with the version in the
+the local package folder and NuGet.org. Replace `2.1.0` with the version in the
 generated `.nupkg` filename if it differs.
 
 ```powershell
-dotnet add package Aid.Xlsx --version 2.0.1 --no-restore
+dotnet add package Aid.Xlsx --version 2.1.0 --no-restore
 dotnet restore `
   --source "D:\Projects\AidXlsx\artifacts\packages" `
   --source https://api.nuget.org/v3/index.json
@@ -198,7 +198,7 @@ finished.
   `Save` or `SaveAs` while the workbook is alive.
 - **`ObjectDisposedException`.** A workbook member was used after the `using` scope.
   Move the work inside the scope or dispose later.
-- **Local package restore cannot find `2.0.1`.** The pack output or version does not
+- **Local package restore cannot find `2.1.0`.** The pack output or version does not
   match. Pack from the repository root and use the `.nupkg` file name.
 
 ## What to read next

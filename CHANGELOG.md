@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-13
+
 ### Added
 
 - Add `CsvConverter` for reading CSV and TSV files into a workbook and writing a worksheet
@@ -163,7 +165,8 @@ First stable release of Aid.Xlsx for .NET 10.
   produced empty ranges. Rows of different runtime types are no longer mixed in one
   grouped snapshot.
 
-[Unreleased]: https://github.com/Distaid/aidxlsx/compare/v2.0.1...main
+[Unreleased]: https://github.com/Distaid/aidxlsx/compare/v2.1.0...main
+[2.1.0]: https://github.com/Distaid/aidxlsx/releases/tag/v2.1.0
 [2.0.1]: https://github.com/Distaid/aidxlsx/releases/tag/v2.0.1
 [2.0.0]: https://github.com/Distaid/aidxlsx/releases/tag/v2.0.0
 [1.0.0]: https://github.com/Distaid/aidxlsx/releases/tag/v1.0.0
