@@ -72,5 +72,16 @@ public interface IXlsxHFItem : IXlsxWithRichString
     /// <param name="occurrence">The occurrence to clear.</param>
     void Clear(XlsxHFOccurrence occurrence = XlsxHFOccurrence.AllPages);
 
+    /// <summary>
+    /// Adds an image to this header/footer item and places its <c>&amp;G</c> marker at the end
+    /// of the item.
+    /// </summary>
+    /// <remarks>
+    /// A header or footer section can contain one image. The image is written to the package
+    /// media folder and referenced from a legacy VML drawing.
+    /// </remarks>
+    /// <exception cref="ArgumentException">The path is empty or the image format is not supported.</exception>
+    /// <exception cref="FileNotFoundException">The image file does not exist.</exception>
+    /// <exception cref="InvalidOperationException">The section already contains an image.</exception>
     IXlsxRichString AddImage(string imagePath, XlsxHFOccurrence occurrence = XlsxHFOccurrence.AllPages);
 }

@@ -9,24 +9,27 @@ using System.Linq;
 
 internal class XlsxHeaderFooter : IXlsxHeaderFooter
 {
-    public XlsxHeaderFooter(XlsxWorksheet worksheet)
+    public XlsxHeaderFooter(XlsxWorksheet worksheet, bool isHeader = false)
     {
         this.Worksheet = worksheet;
-        Left = new XlsxHFItem(this);
-        Right = new XlsxHFItem(this);
-        Center = new XlsxHFItem(this);
+        IsHeader = isHeader;
+        Left = new XlsxHFItem(this) { Position = 'L' };
+        Right = new XlsxHFItem(this) { Position = 'R' };
+        Center = new XlsxHFItem(this) { Position = 'C' };
         SetAsInitial();
     }
 
     public XlsxHeaderFooter(XlsxHeaderFooter defaultHF, XlsxWorksheet worksheet)
+        : this(worksheet, defaultHF.IsHeader)
     {
-        this.Worksheet = worksheet;
         defaultHF.innerTexts.ForEach(kp => innerTexts.Add(kp.Key, kp.Value));
-        Left = new XlsxHFItem((XlsxHFItem)defaultHF.Left, this);
-        Center = new XlsxHFItem((XlsxHFItem)defaultHF.Center, this);
-        Right = new XlsxHFItem((XlsxHFItem)defaultHF.Right, this);
+        Left = new XlsxHFItem((XlsxHFItem)defaultHF.Left, this) { Position = 'L' };
+        Center = new XlsxHFItem((XlsxHFItem)defaultHF.Center, this) { Position = 'C' };
+        Right = new XlsxHFItem((XlsxHFItem)defaultHF.Right, this) { Position = 'R' };
         SetAsInitial();
     }
+
+    internal bool IsHeader { get; }
 
     internal readonly XlsxWorksheet Worksheet;
 

@@ -61,7 +61,7 @@ internal class XlsxPageSetup : IXlsxPageSetup
         else
         {
             PrintAreas = new XlsxPrintAreas(worksheet);
-            Header = new XlsxHeaderFooter(worksheet);
+            Header = new XlsxHeaderFooter(worksheet, isHeader: true);
             Footer = new XlsxHeaderFooter(worksheet);
             ColumnBreaks = [];
             RowBreaks = [];

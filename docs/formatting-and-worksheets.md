@@ -446,6 +446,7 @@ setup.FitToPages(1, 3);
 
 setup.Header.Center.AddText("Revenue by region", XlsxHFOccurrence.AllPages);
 setup.Header.Center.AddText(XlsxHFPredefinedText.PageNumber, XlsxHFOccurrence.AllPages);
+setup.Header.Left.AddImage("logo.png");
 setup.Footer.Right.AddText("Confidential", XlsxHFOccurrence.AllPages);
 
 setup.AddHorizontalPageBreak(100);
@@ -469,8 +470,13 @@ workbook.SaveAs("report.xlsx");
   count is required for a fit-to-page setting to be written.
 - The plain-text `AddText` overload on a header or footer requires an occurrence; only the
   predefined-text overload defaults to `AllPages`. Combined text is limited to 255 characters
-  including markup, otherwise `ArgumentOutOfRangeException` is thrown. `AddImage` is declared
-  but throws `NotImplementedException`, so header logos cannot be added.
+  including markup, otherwise `ArgumentOutOfRangeException` is thrown.
+- `AddImage(path, occurrence)` places the image with the `&G` marker in that header or footer
+  section. Each of the six sections (left, center, right; header and footer) can hold one
+  image; a second call on the same section throws `InvalidOperationException`. PNG, JPEG,
+  GIF, BMP, TIFF, EMF, WMF, ICO, WebP, and PCX files are accepted. The image is stored in
+  the package media folder and referenced from a legacy VML drawing, which Excel requires to
+  render header and footer pictures; the workbook still validates as OOXML.
 - `SetRowsToRepeatAtTop` and `SetColumnsToRepeatAtLeft` accept row indexes or column letters;
   the first value must be positive and not greater than the last. Page breaks are stored as
   ids, deduplicated, and sorted, and `RowBreaks` and `ColumnBreaks` expose the lists.

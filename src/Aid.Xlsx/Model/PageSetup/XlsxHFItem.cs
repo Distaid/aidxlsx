@@ -2,6 +2,7 @@
 
 using System.Text;
 using Aid.Xlsx.Infrastructure.Extensions;
+using Aid.Xlsx.Model.Drawings;
 using Aid.Xlsx.Model.RichText;
 
 namespace Aid.Xlsx.Model.PageSetup;
@@ -14,6 +15,7 @@ internal class XlsxHFItem(XlsxHeaderFooter headerFooter) : IXlsxHFItem
         : this(headerFooter)
     {
         defaultHFItem.texts.ForEach(kp => texts.Add(kp.Key, kp.Value));
+        Images.AddRange(defaultHFItem.Images);
     }
     private readonly Dictionary<XlsxHFOccurrence, List<XlsxHFText>> texts = [];
     public string GetText(XlsxHFOccurrence occurrence)
@@ -64,7 +66,39 @@ internal class XlsxHFItem(XlsxHeaderFooter headerFooter) : IXlsxHFItem
 
     public IXlsxRichString AddImage(string imagePath, XlsxHFOccurrence occurrence = XlsxHFOccurrence.AllPages)
     {
-        throw new NotImplementedException();
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+        if (!File.Exists(imagePath))
+            throw new FileNotFoundException("The image file was not found.", imagePath);
+        if (Images.Count > 0)
+            throw new InvalidOperationException("A header or footer section can contain only one image.");
+
+        XlsxPictureFormat format = GetImageFormat(imagePath);
+        Images.Add(new XlsxHFImage(File.ReadAllBytes(imagePath), format));
+        return AddText("&G", occurrence);
+    }
+
+    internal List<XlsxHFImage> Images { get; } = [];
+
+    internal char Position { get; set; }
+
+    internal string ShapeId => Position.ToString() + (HeaderFooter.IsHeader ? "H" : "F");
+
+    private static XlsxPictureFormat GetImageFormat(string imagePath)
+    {
+        return Path.GetExtension(imagePath).ToUpperInvariant() switch
+        {
+            ".BMP" => XlsxPictureFormat.Bmp,
+            ".EMF" => XlsxPictureFormat.Emf,
+            ".GIF" => XlsxPictureFormat.Gif,
+            ".ICO" => XlsxPictureFormat.Icon,
+            ".JPEG" or ".JPG" => XlsxPictureFormat.Jpeg,
+            ".PCX" => XlsxPictureFormat.Pcx,
+            ".PNG" => XlsxPictureFormat.Png,
+            ".TIFF" or ".TIF" => XlsxPictureFormat.Tiff,
+            ".WEBP" => XlsxPictureFormat.Webp,
+            ".WMF" => XlsxPictureFormat.Wmf,
+            _ => throw new ArgumentException("The image format is not supported. Use PNG, JPEG, GIF, BMP, TIFF, EMF, WMF, ICO, WebP, or PCX.", nameof(imagePath)),
+        };
     }
 
     private void AddTextToOccurrence(XlsxHFText hfText, XlsxHFOccurrence occurrence)

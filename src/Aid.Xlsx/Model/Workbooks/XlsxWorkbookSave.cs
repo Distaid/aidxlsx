@@ -3,6 +3,7 @@
 using System.Diagnostics;
 using System.Xml.Linq;
 using Path = System.IO.Path;
+using Aid.Xlsx.Model.PageSetup;
 using Aid.Xlsx.Model.PivotTables;
 using Aid.Xlsx.Model.Tables;
 using Aid.Xlsx.Model.Worksheets;
@@ -156,6 +157,7 @@ public partial class XlsxWorkbook
             OpcPart worksheetPart = package.RelatedPart(workbookPart, wsRelId, "worksheet") ?? package.AddPart(workbookPart, wsRelId, "worksheet");
 
             var worksheetHasComments = worksheet.Internals.CellsCollection.GetCells(c => c.HasComment).Any();
+            List<(string ShapeId, XlsxHFImage Image)> headerImages = CollectHeaderImages(worksheet);
 
             (var commentsId, OpcPart commentsPart) = package.FirstRelatedPart(worksheetPart, "comments");
 
@@ -163,25 +165,36 @@ public partial class XlsxWorkbook
             // Excel won't display any shape without VML. The drawing part is always present, but is likely
             // only different rendering of VML (more precisely the shapes behind VML).
             (var vmlId, OpcPart vmlDrawingPart) = package.FirstRelatedPart(worksheetPart, "vmlDrawing");
+            if ((worksheetHasComments || headerImages.Count > 0) && vmlDrawingPart == null)
+            {
+                if (string.IsNullOrWhiteSpace(worksheet.LegacyDrawingId))
+                    worksheet.LegacyDrawingId = context.RelIdGenerator.GetNext(RelType.Workbook);
+
+                vmlDrawingPart = package.AddPart(worksheetPart, worksheet.LegacyDrawingId, "vmlDrawing");
+            }
+
+            var headerShapes = new List<(string ShapeId, string RelId)>();
+            if (vmlDrawingPart != null)
+            {
+                foreach ((var shapeId, XlsxHFImage image) in headerImages)
+                {
+                    var imageRelId = context.RelIdGenerator.GetNext(RelType.Workbook);
+                    OpcPart imagePart = package.AddImage(vmlDrawingPart, imageRelId, image.Format);
+                    using Stream imageStream = imagePart.OpenWrite();
+                    imageStream.Write(image.Bytes, 0, image.Bytes.Length);
+                    headerShapes.Add((shapeId, imageRelId));
+                }
+            }
+
             XDocument vmlContent;
             using (Stream original = vmlDrawingPart?.OpenRead())
-                vmlContent = VmlDrawingPartWriter.GenerateContent(original, worksheet, worksheetHasComments);
+                vmlContent = VmlDrawingPartWriter.GenerateContent(original, worksheet, worksheetHasComments, headerShapes);
 
             if (worksheetHasComments)
             {
                 // If sheet has comments, we must keep VML in legacy drawing part to display them
                 // as well as comments part for semantic reasons.
                 commentsPart ??= package.AddPart(worksheetPart, context.RelIdGenerator.GetNext(RelType.Workbook), "comments");
-
-                if (vmlDrawingPart == null)
-                {
-                    if (string.IsNullOrWhiteSpace(worksheet.LegacyDrawingId))
-                    {
-                        worksheet.LegacyDrawingId = context.RelIdGenerator.GetNext(RelType.Workbook);
-                    }
-
-                    vmlDrawingPart = package.AddPart(worksheetPart, worksheet.LegacyDrawingId, "vmlDrawing");
-                }
 
                 using Stream target = commentsPart.OpenWrite();
                 CommentPartWriter.GenerateWorksheetCommentsPartContent(target, worksheet);

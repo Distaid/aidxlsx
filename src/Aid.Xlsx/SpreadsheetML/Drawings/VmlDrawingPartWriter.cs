@@ -17,28 +17,110 @@ internal static class VmlDrawingPartWriter
     private static readonly XNamespace Office = "urn:schemas-microsoft-com:office:office";
     internal static readonly XNamespace Excel = "urn:schemas-microsoft-com:office:excel";
 
-    internal static XDocument? GenerateContent(Stream? existing, XlsxWorksheet worksheet, bool hasComments)
+    internal static XDocument? GenerateContent(
+        Stream? existing,
+        XlsxWorksheet worksheet,
+        bool hasComments,
+        IReadOnlyList<(string ShapeId, string RelId)>? headerShapes = null)
     {
         XDocument document = (existing is null ? null : XDocumentExtensions.Load(existing)) ?? new XDocument(new XElement("xml"));
         XElement root = document.Root!.Element("xml") ?? document.Root;
+        var hasHeaderImages = headerShapes is { Count: > 0 };
         root.Elements().Where(element => IsCommentShape(element) ||
-            (element.Name == Vml + "shapetype" && (string?)element.Attribute("id") == XlsxConstants.Comment.ShapeTypeId)).Remove();
-        if (!hasComments)
+            (element.Name == Vml + "shapetype" && (string?)element.Attribute("id") == XlsxConstants.Comment.ShapeTypeId) ||
+            (hasHeaderImages && element.Name == Vml + "shapetype" && (string?)element.Attribute("id") == ImageShapeTypeId) ||
+            (hasHeaderImages && IsHeaderShape(element, headerShapes!))).Remove();
+        if (!hasComments && !hasHeaderImages)
             return root.HasElements ? document : null;
 
-        var template = new XElement(Vml + "shapetype",
-            new XAttribute("id", XlsxConstants.Comment.ShapeTypeId),
+        if (hasComments)
+        {
+            var template = new XElement(Vml + "shapetype",
+                new XAttribute("id", XlsxConstants.Comment.ShapeTypeId),
+                new XAttribute("coordsize", "21600,21600"),
+                new XAttribute(Office + "spt", 202),
+                new XAttribute("path", "m,l,21600r21600,l21600,xe"),
+                new XAttribute(XNamespace.Xmlns + "o", Office),
+                new XAttribute(XNamespace.Xmlns + "v", Vml),
+                new XElement(Vml + "stroke", new XAttribute("joinstyle", "miter")),
+                new XElement(Vml + "path", new XAttribute("gradientshapeok", "true"), new XAttribute(Office + "connecttype", "rect")));
+
+            IEnumerable<XlsxCell> cells = worksheet.Internals.CellsCollection.GetCells(cell => cell.HasComment);
+            root.AddFirst(template, cells.Select(GenerateCommentShape));
+        }
+
+        if (hasHeaderImages)
+        {
+            root.SetAttributeValue(XNamespace.Xmlns + "r", RelationshipsNamespace);
+            root.AddFirst(CreateImageShapeType());
+            var zIndex = 1;
+            foreach ((var shapeId, var relId) in headerShapes!)
+            {
+                root.Add(CreateHeaderImageShape(shapeId, relId, zIndex));
+                zIndex++;
+            }
+        }
+
+        return document;
+    }
+
+    private const string ImageShapeTypeId = "_x0000_t75";
+
+    private static readonly XNamespace RelationshipsNamespace =
+        "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+
+    private static XElement CreateImageShapeType()
+    {
+        return new XElement(Vml + "shapetype",
+            new XAttribute("id", ImageShapeTypeId),
             new XAttribute("coordsize", "21600,21600"),
-            new XAttribute(Office + "spt", 202),
-            new XAttribute("path", "m,l,21600r21600,l21600,xe"),
+            new XAttribute(Office + "spt", 75),
+            new XAttribute(Office + "preferrelative", "t"),
+            new XAttribute("path", "m@4@5l@4@11@9@11@9@5xe"),
+            new XAttribute("filled", "f"),
+            new XAttribute("stroked", "f"),
             new XAttribute(XNamespace.Xmlns + "o", Office),
             new XAttribute(XNamespace.Xmlns + "v", Vml),
             new XElement(Vml + "stroke", new XAttribute("joinstyle", "miter")),
-            new XElement(Vml + "path", new XAttribute("gradientshapeok", "true"), new XAttribute(Office + "connecttype", "rect")));
+            new XElement(Vml + "formulas",
+                new XElement(Vml + "f", new XAttribute("eqn", "if lineDrawn pixelLineWidth 0")),
+                new XElement(Vml + "f", new XAttribute("eqn", "sum @0 1 0")),
+                new XElement(Vml + "f", new XAttribute("eqn", "sum 0 0 @1")),
+                new XElement(Vml + "f", new XAttribute("eqn", "prod @2 1 2")),
+                new XElement(Vml + "f", new XAttribute("eqn", "prod @3 21600 pixelWidth")),
+                new XElement(Vml + "f", new XAttribute("eqn", "prod @3 21600 pixelHeight")),
+                new XElement(Vml + "f", new XAttribute("eqn", "sum @0 0 1")),
+                new XElement(Vml + "f", new XAttribute("eqn", "prod @6 1 2")),
+                new XElement(Vml + "f", new XAttribute("eqn", "prod @7 21600 pixelWidth")),
+                new XElement(Vml + "f", new XAttribute("eqn", "sum @8 21600 0")),
+                new XElement(Vml + "f", new XAttribute("eqn", "prod @7 21600 pixelHeight")),
+                new XElement(Vml + "f", new XAttribute("eqn", "sum @10 21600 0"))),
+            new XElement(Vml + "path", new XAttribute(Office + "extrusionok", "f"),
+                new XAttribute("gradientshapeok", "t"), new XAttribute(Office + "connecttype", "rect")),
+            new XElement(Office + "lock", new XAttribute(Vml + "ext", "edit"), new XAttribute("aspectratio", "t")));
+    }
 
-        IEnumerable<XlsxCell> cells = worksheet.Internals.CellsCollection.GetCells(cell => cell.HasComment);
-        root.AddFirst(template, cells.Select(GenerateCommentShape));
-        return document;
+    private static XElement CreateHeaderImageShape(string shapeId, string relId, int zIndex)
+    {
+        return new XElement(Vml + "shape",
+            new XAttribute("id", shapeId),
+            new XAttribute(Office + "spid", "_x0000_s" + (1024 + zIndex).ToInvariantString()),
+            new XAttribute("type", "#" + ImageShapeTypeId),
+            new XAttribute("style", "position:absolute;margin-left:0;margin-top:0;width:100pt;height:50pt;z-index:" + zIndex.ToInvariantString()),
+            new XAttribute(XNamespace.Xmlns + "o", Office),
+            new XAttribute(XNamespace.Xmlns + "v", Vml),
+            new XElement(Vml + "imagedata",
+                new XAttribute(RelationshipsNamespace + "id", relId),
+                new XAttribute(Office + "title", string.Empty)));
+    }
+
+    private static bool IsHeaderShape(XElement element, IReadOnlyList<(string ShapeId, string RelId)> headerShapes)
+    {
+        if (element.Name != Vml + "shape")
+            return false;
+
+        var id = (string?)element.Attribute("id");
+        return id is not null && headerShapes.Any(shape => shape.ShapeId == id);
     }
 
     internal static bool IsCommentShape(XElement element)

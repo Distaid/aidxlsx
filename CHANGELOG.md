@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Expose gradient fills: `IXlsxFill.SetLinearGradient` and `SetPathGradient` with
   `XlsxGradientStop` lists, plus `HasGradient` and `Gradient` for reading. Cell styles and
   conditional-format differential formats both support gradients.
+- Implement header and footer images: `IXlsxHFItem.AddImage` stores the picture in the
+  package, writes the `&G` marker, and generates the legacy VML drawing and relationships
+  Excel needs to render it. One image is allowed per header or footer section.
 
 ### Added
 
